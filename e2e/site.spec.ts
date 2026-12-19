@@ -41,7 +41,7 @@ test("contact form shows a focused error summary, then sends", async ({ page }) 
   await page.goto("/contact");
   await page.waitForLoadState("networkidle"); // form needs hydration
   await page.getByRole("button", { name: "Send enquiry" }).click();
-  const alert = page.getByRole("alert");
+  const alert = page.getByRole("alert").filter({ hasText: "Please check" });
   await expect(alert).toBeFocused();
   await expect(alert.getByRole("link", { name: "Please tell us your name." })).toBeVisible();
   await page.getByLabel(/Your name/).fill("Sam Test");
