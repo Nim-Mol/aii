@@ -5,17 +5,17 @@ import { listArticles, listPackages } from "@/lib/content";
 export const dynamic = "force-dynamic";
 
 const PRINCIPLES = [
-  { t: "Rights-based", d: "Disabled people have the same right to information, privacy and a sexual life as anyone else. Our training starts there." },
-  { t: "Clear boundaries", d: "Staff learn exactly where support starts and stops, so they can help with confidence and without risk." },
+  { t: "Rights-based", d: "Disabled people have the same right to information, privacy and a sexual life as anyone else. Our courses start there." },
+  { t: "Taught by specialists", d: "Our trainers combine sexual health education with disability expertise, and many have lived experience of disability." },
   { t: "Accessible by default", d: "Easy Read, symbols, large print, audio and BSL. Sessions are paced to the people in the room." },
-  { t: "Practical", d: "Real scenarios from disability and care services, and hands-on guidance with adaptive aids and equipment." },
+  { t: "Hands-on", d: "Participants handle real, body-safe toys and adaptation aids, and practise skills they can use independently." },
 ];
 
 const STEPS = [
-  { t: "Discovery call", d: "A free 30-minute call to understand your service, the people you support and your goals." },
-  { t: "Proposal", d: "A tailored plan with packages, formats, timings and a fixed quote." },
-  { t: "Delivery", d: "On site or live online, by specialist educators with lived and professional experience." },
-  { t: "Follow-up", d: "Resources, a Q&A window and a short report you can use for audits and inspections." },
+  { t: "Discovery call", d: "A free 30-minute call about the people you support, their needs and your goals." },
+  { t: "Proposal", d: "A tailored plan with courses, formats, group sizes and a fixed quote." },
+  { t: "Training", d: "Courses run at your service, online or in people's homes, paced to each participant." },
+  { t: "Follow-up", d: "Take-home resources for participants and an outcome report for your organisation." },
 ];
 
 export default async function Home() {
@@ -25,11 +25,11 @@ export default async function Home() {
       <section className="hero">
         <div className="wrap hero__grid">
           <div className="hero__text">
-            <p className="kicker">Training for disability and care organisations</p>
-            <h1>Confident, respectful support for sexual wellbeing.</h1>
+            <p className="kicker">For disability services and the people they support</p>
+            <h1>Sexual wellbeing training for disabled people.</h1>
             <p className="lede">
-              We train your teams and educate the people you support on relationships, consent, intimacy aids and pleasure, in formats that work for every
-              body and every mind.
+              Accessible courses on bodies, relationships, consent and sex toys, taught by specialist trainers. Commissioned by care providers, councils
+              and charities, or booked through a personal budget.
             </p>
             <div className="actions">
               <Link href="/contact" className="btn btn--primary">
@@ -42,9 +42,16 @@ export default async function Home() {
           </div>
           <HeroArt />
         </div>
+        <div className="wrap">
+          <ul className="formats" aria-label="Ways we deliver training">
+            {["Easy Read", "BSL", "Audio", "Large print", "On site", "Online", "1:1 home visits"].map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <section className="band band--tint" aria-labelledby="who">
+      <section className="band" aria-labelledby="who">
         <div className="wrap">
           <h2 id="who" className="section-title">
             Who we work with
@@ -64,16 +71,16 @@ export default async function Home() {
         <div className="wrap">
           <div className="section-head">
             <h2 id="services" className="section-title">
-              Training and education packages
+              Our courses
             </h2>
             <Link href="/services" className="link-arrow">
               All services
             </Link>
           </div>
-          <div className="grid">
+          <div className="grid grid--3">
             {packages
               .filter((p) => p.featured)
-              .slice(0, 4)
+              .slice(0, 3)
               .map((p) => (
                 <PackageCard key={p.slug} p={p} />
               ))}
@@ -138,9 +145,9 @@ export default async function Home() {
         <div className="wrap cta__box">
           <div>
             <h2 id="cta" className="section-title">
-              Let&apos;s talk about your team.
+              Offer our training to the people you support.
             </h2>
-            <p>Tell us about your service and we&apos;ll come back within two working days with ideas and a quote.</p>
+            <p>Tell us about your service and we&apos;ll reply within two working days with a plan and a quote.</p>
           </div>
           <Link href="/contact" className="btn btn--accent">
             Request a proposal

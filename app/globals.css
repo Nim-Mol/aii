@@ -10,14 +10,15 @@
   --ink-2: #4a5058; /* 8.1:1 on white */
   --brand: #0b5d5b; /* 7.4:1 on white */
   --brand-dark: #073f3e;
+  --brand-900: #062e2d;
   --brand-soft: #d3ebe7;
   --accent: #a8214f; /* 6.9:1 on white */
   --accent-soft: #f7dbe5;
-  --sand: #f7f1e8;
+  --sand: #eef3f2;
   --line: #d9dcd6;
   --focus: #ffbf47;
 
-  --radius: 14px;
+  --radius: 8px;
   --maxw: 1200px;
   --pad: clamp(16px, 4vw, 40px);
   --lh: 1.6;
@@ -70,7 +71,7 @@ main:focus { outline: none; }
 /* ---------- Buttons & links ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 0.7em 1.3em; border-radius: 999px;
+  min-height: 48px; padding: 0.7em 1.4em; border-radius: 6px;
   font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
   border: 2px solid transparent; transition: background 0.2s, color 0.2s, transform 0.2s;
 }
@@ -237,3 +238,40 @@ html[data-contrast="high"] .footer { background: #000; }
   .principles, .steps, .who, .footer__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) { .header { position: static; } html { scroll-padding-top: 0; } }
+
+/* ---------- Professional theme: deep hero, solid bands, structured cards ---------- */
+.hero { background: var(--brand-900); color: #fff; padding-bottom: 0; }
+.hero h1 { color: #fff; }
+.hero .kicker { color: #f5b8cc; }
+.hero .lede { color: #d4e6e3; }
+.hero .btn--primary { background: var(--accent); }
+.hero .btn--primary:hover { background: #7f1239; }
+.hero .btn--secondary { border-color: #fff; color: #fff; }
+.hero .btn--secondary:hover { background: rgb(255 255 255 / 0.12); }
+.hero__art svg > rect { fill: #0f4a48; }
+.formats { list-style: none; margin: clamp(32px, 5vw, 56px) 0 0; padding: 18px 0; border-top: 1px solid rgb(255 255 255 / 0.18); display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.formats li { font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
+.formats li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f5b8cc; }
+.section-title { position: relative; padding-top: 18px; }
+.section-title::before { content: ""; position: absolute; top: 0; left: 0; width: 56px; height: 5px; background: var(--accent); }
+.band--brand .section-title::before { background: #f5b8cc; }
+.who li { border: 1px solid var(--line); border-left: 5px solid var(--brand); background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.pcard, .acard { border-top: 5px solid var(--brand); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 8px 24px -16px rgb(0 0 0 / 0.25); }
+.pcard[data-audience="people-supported"] { border-top-color: var(--accent); }
+.pcard[data-audience="leadership"] { border-top-color: var(--ink); }
+.principle { border-top-color: #f5b8cc; }
+.cta { background: var(--accent); color: #fff; }
+.cta__box { background: transparent; padding-inline: var(--pad); border-radius: 0; }
+.cta .section-title { color: #fff; }
+.cta .section-title::before { background: #fff; }
+.cta .btn--accent { background: #fff; color: var(--accent); }
+.cta .btn--accent:hover { background: var(--accent-soft); color: #7f1239; }
+.page__head { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 24px; }
+.access { background: var(--ink); border-top: 0; }
+.access__toggle { color: #fff; }
+.access__toggle span { background: #fff; color: var(--ink); }
+.access__panel { color: #fff; }
+.access .seg span { border-color: #fff; }
+.access .seg input:checked + span { background: #fff; color: var(--ink); }
+.access .link-btn { color: #fff; }
+html[data-contrast="high"] .hero { background: #000; }

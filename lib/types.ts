@@ -27,9 +27,9 @@ export interface Article {
 }
 
 export const AUDIENCES: Record<Audience, { label: string; blurb: string }> = {
-  staff: { label: "For your staff", blurb: "Confident, consistent frontline practice." },
-  leadership: { label: "For leadership", blurb: "Policy, governance and in-house capacity." },
-  "people-supported": { label: "For the people you support", blurb: "Accessible education, delivered by specialists." },
+  "people-supported": { label: "Training for disabled people", blurb: "Accessible courses taught by specialist trainers, in groups or one to one." },
+  staff: { label: "Training for support staff", blurb: "So the people around each participant can back up what they learn." },
+  leadership: { label: "For organisations", blurb: "Policy, referrals and a yearly training plan for everyone you support." },
 };
 
 export const TOPICS: Record<string, string> = {

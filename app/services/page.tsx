@@ -11,10 +11,10 @@ export default async function Services() {
     <div className="page">
       <div className="wrap page__head">
         <p className="kicker">Services</p>
-        <h1>Training and education packages</h1>
+        <h1>Our training</h1>
         <p className="lede">
-          Combine packages for your staff, your leadership and the people you support. Every package can be adapted for your setting, and all materials
-          are available in accessible formats.
+          Courses for disabled people, with support staff training and organisation partnerships to back them up. Every course can be adapted, and all
+          materials come in accessible formats.
         </p>
       </div>
       {(Object.keys(AUDIENCES) as Audience[]).map((aud) => (
