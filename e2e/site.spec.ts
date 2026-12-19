@@ -39,6 +39,7 @@ test("service page pre-fills the contact form", async ({ page }) => {
 
 test("contact form shows a focused error summary, then sends", async ({ page }) => {
   await page.goto("/contact");
+  await page.waitForLoadState("networkidle"); // form needs hydration
   await page.getByRole("button", { name: "Send enquiry" }).click();
   const alert = page.getByRole("alert");
   await expect(alert).toBeFocused();
