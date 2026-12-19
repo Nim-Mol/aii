@@ -1,39 +1,46 @@
-export type Mood = "solo" | "together" | "curious" | "slow";
-export type Shape = "pebble" | "wave" | "orb" | "arch" | "drop" | "ribbon";
+export type Audience = "staff" | "leadership" | "people-supported";
 
-export interface Product {
+export interface Package {
   slug: string;
   name: string;
-  discreet_name: string;
-  tagline: string;
+  audience: Audience;
+  summary: string;
   description: string;
-  category: string;
-  moods: Mood[];
   price_cents: number;
-  palette: [string, string];
-  shape: Shape;
-  materials: string;
-  features: string[];
-  stock: number;
+  price_note: string;
+  sessions: number;
+  duration: string;
+  formats: string[];
+  includes: string[];
+  outcomes: string[];
   featured: boolean;
-  rating: number;
 }
 
-export const MOODS: { id: Mood; label: string; blurb: string }[] = [
-  { id: "solo", label: "Solo", blurb: "Time that's entirely yours." },
-  { id: "together", label: "Together", blurb: "Made to be shared." },
-  { id: "curious", label: "Curious", blurb: "Gentle first steps into something new." },
-  { id: "slow", label: "Slow", blurb: "Unhurried, sensory, ritual." },
-];
+export interface Article {
+  slug: string;
+  title: string;
+  summary: string;
+  topic: string;
+  read_minutes: number;
+  published_at: string; // YYYY-MM-DD
+  body: string[];
+}
 
-export const CATEGORIES: Record<string, string> = {
-  vibrators: "Vibrators",
-  massagers: "Massagers",
-  couples: "For couples",
-  wellness: "Wellness",
-  play: "Play",
-  sets: "Gift sets",
+export const AUDIENCES: Record<Audience, { label: string; blurb: string }> = {
+  staff: { label: "For your staff", blurb: "Confident, consistent frontline practice." },
+  leadership: { label: "For leadership", blurb: "Policy, governance and in-house capacity." },
+  "people-supported": { label: "For the people you support", blurb: "Accessible education, delivered by specialists." },
+};
+
+export const TOPICS: Record<string, string> = {
+  toys: "Aids and equipment",
+  support: "Support practice",
+  health: "Health and the body",
+  rights: "Rights and consent",
 };
 
 export const formatPrice = (cents: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
+  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100);
+
+export const formatDate = (iso: string) =>
+  new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });

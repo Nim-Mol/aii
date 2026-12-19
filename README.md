@@ -1,23 +1,22 @@
-# Nocturne — intimate wellness storefront
+# Within Reach — sexual wellbeing training for disability services
 
-A design-led shop built with Next.js + PostgreSQL, packaged as two containers.
+B2B site for a service that trains disability and care organisations, and educates the people they support, on relationships, consent, intimacy aids and sexual wellbeing. Built with Next.js + PostgreSQL, packaged as two containers. "Within Reach" is a placeholder name.
 
-## Signature experience
-- **Liquid hero** that drifts and leans toward the pointer; editorial Fraunces typography.
-- **Discreet mode**: one switch (or press `D`) hides product names and art and renames the tab to "Notes".
-- **Shop by mood** (Solo / Together / Curious / Slow) alongside product types.
-- **Generative product art**: abstract sculptural forms per product, until real photography exists.
-- Age gate, slide-in bag with free-shipping progress, privacy promises, reduced-motion support.
+## Highlights
+- **Accessibility first**: Reading options on every page (3 text sizes, high contrast, reading spacing, stop animations), Atkinson Hyperlegible + Lexend fonts, WCAG 2.2 AA colours, keyboard and screen-reader friendly, accessible form errors.
+- **Services** grouped by buyer: staff, leadership, people supported. Each has outcomes, inclusions, format and pricing.
+- **Articles**: plain-language guidance with topic filters.
+- **Contact / proposal form** stored in the `enquiries` table.
 
 ## Run it
 ```bash
 npm install
-npm run dev                 # http://localhost:3000 — works without a DB (uses db/seed/products.json)
+npm run dev                 # http://localhost:3000 — works without a DB (uses db/seed/*.json)
 ```
 With the database container:
 ```bash
 cp .env.example .env        # set POSTGRES_PASSWORD
-docker compose up -d db     # Postgres only, schema + seed load on first start
+docker compose up -d db     # Postgres only; schema + seed load on first start
 DATABASE_URL=postgres://nocturne:<password>@localhost:5432/nocturne npm run dev
 ```
 Full stack on a server (web + db containers):
@@ -29,10 +28,11 @@ docker compose --profile tools up -d adminer   # optional DB browser on 127.0.0.
 ## Layout
 | Path | What |
 |---|---|
-| `app/` | Pages (home, `/shop`, `/product/[slug]`) and API (`/api/products`, `/api/health`) |
-| `components/` | Header, hero, product card/art, bag drawer, providers (cart, discreet mode, age gate) |
+| `app/` | Pages (home, `/services`, `/articles`, `/contact`, `/accessibility`) and API (`/api/enquiries`, `/api/health`) |
+| `components/` | Header + Reading options, cards, enquiry form, preferences provider |
 | `app/globals.css` | The whole design system (tokens at the top) |
 | `db/init/` | SQL run by the Postgres container on first boot |
-| `db/seed/products.json` | Catalogue source of truth → `npm run db:seed-sql` |
+| `db/seed/*.json` | Packages and articles → `npm run db:seed-sql` |
 | `.claude/agents/` | `ui-ux-designer`, `developer`, `tester` sub-agents |
 | `e2e/` | Playwright tests (`npm run test:e2e`) |
+| `scripts/build-preview.mjs` | Snapshots the running app into one HTML file for review |

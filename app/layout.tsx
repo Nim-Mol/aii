@@ -1,50 +1,64 @@
 import type { Metadata } from "next";
-import { Fraunces, Manrope } from "next/font/google";
-import Providers from "@/components/Providers";
-import Header from "@/components/Header";
-import CartDrawer from "@/components/CartDrawer";
+import { Atkinson_Hyperlegible, Lexend } from "next/font/google";
 import Link from "next/link";
+import Providers from "@/components/Providers";
+import { PREFS_KEY } from "@/lib/prefs";
+import Header from "@/components/Header";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display", axes: ["SOFT", "opsz"], style: ["normal", "italic"] });
-const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
+// Atkinson Hyperlegible was designed for low-vision readers; Lexend for reading proficiency.
+const body = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-body" });
+const display = Lexend({ subsets: ["latin"], variable: "--font-display" });
 
 export const metadata: Metadata = {
-  title: "Nocturne — Pleasure, considered",
-  description: "Beautifully made intimate wellness, delivered discreetly.",
+  title: { default: "Within Reach | Sexual wellbeing training for disability services", template: "%s | Within Reach" },
+  description:
+    "Specialist training, policy support and accessible education on sexual wellbeing, intimacy aids and consent, for disability and care organisations.",
   robots: { index: false, follow: false }, // flip when going live
 };
 
+// Applies saved reading preferences before first paint.
+const prefsScript = `try{var p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}"),d=document.documentElement.dataset;d.size=String(p.size||0);d.contrast=p.contrast?"high":"normal";d.readable=p.readable?"on":"off";d.motion=p.motion===false?"off":"on"}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} data-discreet="off">
+    <html lang="en" className={`${body.variable} ${display.variable}`} data-size="0" data-contrast="normal" data-readable="off" data-motion="on" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: prefsScript }} />
+      </head>
       <body>
         <Providers>
-          <a href="#main" className="skip">Skip to content</a>
+          <a href="#main" className="skip">
+            Skip to main content
+          </a>
           <Header />
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
           <footer className="footer">
-            <div className="footer__brand">
-              <span className="display-md">Nocturne</span>
-              <p className="muted">Pleasure, considered. Designed for every body, shipped in plain packaging.</p>
-            </div>
-            <div className="footer__cols">
+            <div className="wrap footer__grid">
               <div>
-                <h4>Shop</h4>
-                <Link href="/shop">All products</Link>
-                <Link href="/shop?category=sets">Gift sets</Link>
-                <Link href="/shop?category=wellness">Wellness</Link>
+                <p className="footer__brand">Within Reach</p>
+                <p>Sexual wellbeing training and education for disability and care organisations.</p>
               </div>
-              <div>
-                <h4>Care</h4>
-                <a href="#privacy">Privacy promise</a>
-                <a href="#">Shipping & returns</a>
-                <a href="#">Material guide</a>
-              </div>
+              <nav aria-label="Footer">
+                <h2 className="footer__h">Services</h2>
+                <Link href="/services#staff">Staff training</Link>
+                <Link href="/services#leadership">Policy and leadership</Link>
+                <Link href="/services#people-supported">Education for people supported</Link>
+              </nav>
+              <nav aria-label="Resources">
+                <h2 className="footer__h">Resources</h2>
+                <Link href="/articles">Articles</Link>
+                <Link href="/accessibility">Accessibility statement</Link>
+                <Link href="/contact">Contact us</Link>
+              </nav>
             </div>
-            <p className="fine footer__fine">Tip: press <kbd>D</kbd> anywhere to switch discreet mode. 18+ only. © {new Date().getFullYear()} Nocturne</p>
+            <div className="wrap footer__fine">
+              <p>Educational content for adults and professionals. Easy Read, large print, audio and BSL versions available on request.</p>
+              <p>© {new Date().getFullYear()} Within Reach</p>
+            </div>
           </footer>
-          <CartDrawer />
         </Providers>
       </body>
     </html>

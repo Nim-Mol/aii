@@ -1,10 +1,10 @@
-// Builds a single self-contained HTML preview of the storefront from the REAL running app,
+// Builds a single self-contained HTML preview of the site from the REAL running app,
 // so the design can be reviewed as a claude.ai artifact (no server needed).
 //   npm run build && npx next start -p 3100   (in another shell)
 //   npm run preview:html                       -> preview/index.html
 // Pages are server-rendered snapshots; a small vanilla script re-creates the client
-// behaviour (age gate, discreet mode, bag, shop filters) and routes on #hash.
-import { mkdirSync, writeFileSync } from "node:fs";
+// behaviour (reading options, menu, article filter, contact form) and routes on #hash.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const BASE = process.env.PREVIEW_BASE || "http://localhost:3100";
 const get = async (path) => {
@@ -17,184 +17,169 @@ const pick = (html, re, what) => {
   if (!m) throw new Error("could not find " + what);
   return m[1] ?? m[0];
 };
+const seed = (f) => JSON.parse(readFileSync(new URL(`../db/seed/${f}`, import.meta.url)));
+const packages = seed("packages.json");
+const articles = seed("articles.json");
 
-const products = JSON.parse(await get("/api/products"));
-const home = await get("/");
-const shop = await get("/shop");
-const pdps = await Promise.all(products.map((p) => get(`/product/${p.slug}`)));
+// route id -> server path
+const routes = [
+  ["home", "/"],
+  ["services", "/services"],
+  ["articles", "/articles"],
+  ["contact", "/contact"],
+  ["accessibility", "/accessibility"],
+  ...packages.map((p) => [`service-${p.slug}`, `/services/${p.slug}`]),
+  ...articles.map((a) => [`article-${a.slug}`, `/articles/${a.slug}`]),
+];
+const pages = await Promise.all(routes.map(([, path]) => get(path)));
+const home = pages[0];
 
-// CSS: the app's own stylesheets minus next/font @font-face rules (Google Fonts serves the same families).
 const cssHrefs = [...home.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"/g)].map((m) => m[1]);
 let css = (await Promise.all(cssHrefs.map(get))).join("\n");
-css = css.replace(/@font-face\s*{[^}]*}/g, "");
+css = css.replace(/@font-face\s*{[^}]*}/g, ""); // Google Fonts serves the same families
 
 const htmlClass = pick(home, /<html[^>]*class="([^"]*)"/, "html class");
-const main = (html) => pick(html, /<main id="main">([\s\S]*?)<\/main>/, "main");
 const header = pick(home, /<header[\s\S]*?<\/header>/, "header");
 const footer = pick(home, /<footer[\s\S]*?<\/footer>/, "footer");
-const drawer = pick(home, /<div class="scrim[\s\S]*?<\/aside>/, "drawer");
+const main = (html) => pick(html, /<main id="main"[^>]*>([\s\S]*?)<\/main>/, "main");
 
-// /shop?mood=x&category=y -> #mood-x-type-y, /product/slug -> #slug, / -> #home
 const toHash = (href) => {
   const u = new URL(href.replace(/&amp;/g, "&"), "http://x");
-  if (u.pathname === "/" && u.hash) return u.hash;
-  if (u.pathname === "/") return "#home";
-  if (u.pathname.startsWith("/product/")) return "#" + u.pathname.slice(9);
-  if (u.pathname === "/shop") {
-    const m = u.searchParams.get("mood");
-    const c = u.searchParams.get("category");
-    return m && c ? `#mood-${m}-type-${c}` : m ? `#mood-${m}` : c ? `#type-${c}` : "#shop";
-  }
-  return href;
+  const path = u.pathname.replace(/\/$/, "") || "/";
+  if (u.hash) return u.hash; // in-page anchors such as /services#staff or /#approach
+  if (path === "/") return "#home";
+  let m;
+  if ((m = path.match(/^\/services\/(.+)/))) return `#service-${m[1]}`;
+  if ((m = path.match(/^\/articles\/(.+)/))) return `#article-${m[1]}`;
+  if (path === "/articles" && u.searchParams.get("topic")) return `#topic-${u.searchParams.get("topic")}`;
+  if (path === "/contact" && u.searchParams.get("package")) return `#contact-${u.searchParams.get("package")}`;
+  return "#" + path.slice(1);
 };
-let n = 0;
-const clean = (html) => {
-  const p = `r${n++}-`; // keep SVG gradient ids unique per page
-  return html
+const clean = (html) =>
+  html
     .replace(/<script[\s\S]*?<\/script>/g, "")
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/href="(\/[^"]*)"/g, (_, h) => `href="${toHash(h)}"`)
-    .replace(/id="((?:g|h)-[^"]+)"/g, `id="${p}$1"`)
-    .replace(/url\(#((?:g|h)-[^)]+)\)/g, `url(#${p}$1)`);
-};
+    .replace(/href="(\/[^"]*)"/g, (_, h) => `href="${toHash(h)}"`);
 
-const pages = [
-  ["home", main(home)],
-  ["shop", main(shop)],
-  ...products.map((p, i) => [p.slug, main(pdps[i])]),
-];
-const body = pages.map(([id, html]) => `<section class="route" data-route="${id}" hidden>${clean(html)}</section>`).join("\n");
-
-const lite = products.map(({ slug, name, discreet_name, price_cents, palette }) => ({ slug, name, discreet_name, price_cents, palette }));
+const body = routes.map(([id], i) => `<section class="route" data-route="${id}" hidden>${clean(main(pages[i]))}</section>`).join("\n");
 
 const out = `<!DOCTYPE html>
-<html lang="en" class="${htmlClass}" data-discreet="off">
+<html lang="en" class="${htmlClass}" data-size="0" data-contrast="normal" data-readable="off" data-motion="on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nocturne storefront preview</title>
-<meta name="claude:search" content="A clickable design preview of Nocturne, an intimate-wellness online shop. Browse the home page, shop by mood, open product pages, try discreet mode and add items to a bag. Dark plum gallery look with liquid colour and a large serif headline. Also known as an e-commerce storefront mock-up.">
+<title>Within Reach site preview</title>
+<meta name="claude:search" content="A clickable design preview of Within Reach, a B2B website for a service that trains disability and care organisations on sexual wellbeing, intimacy aids and consent. Browse services, read articles, try the reading options and the contact form. Clean white, teal and berry design built for accessibility.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&family=Manrope:wght@200..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Lexend:wght@100..900&display=swap">
 <style>${css}
-.route[hidden]{display:none}
-.preview-note{position:fixed;left:14px;bottom:14px;z-index:90;font-size:12px;padding:6px 12px;border-radius:99px;background:rgb(26 14 25 / .8);border:1px solid var(--line);color:var(--cream-60)}
+[hidden]{display:none!important}
+.preview-note{position:fixed;left:12px;bottom:12px;z-index:90;font-size:13px;padding:6px 12px;border-radius:99px;background:#1a1d21;color:#fff}
 </style>
 </head>
 <body>
-<a href="#main" class="skip">Skip to content</a>
+<a href="#main" class="skip">Skip to main content</a>
 ${clean(header)}
-<main id="main">
+<main id="main" tabindex="-1">
 ${body}
 </main>
 ${clean(footer)}
-${clean(drawer)}
-<p class="preview-note">Design preview · sample products</p>
+<p class="preview-note">Design preview with sample content</p>
 <script>
 {
-const P = ${JSON.stringify(lite)};
-const MOODS = {solo:["Solo","Time that's entirely yours."],together:["Together","Made to be shared."],curious:["Curious","Gentle first steps into something new."],slow:["Slow","Unhurried, sensory, ritual."]};
-const CATS = {vibrators:"Vibrators",massagers:"Massagers",couples:"For couples",wellness:"Wellness",play:"Play",sets:"Gift sets"};
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
-const money = c => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(c / 100);
-const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const bySlug = Object.fromEntries(P.map(p => [p.slug, p]));
+const TOPICS = ${JSON.stringify({ toys: "Aids and equipment", support: "Support practice", health: "Health and the body", rights: "Rights and consent" })};
 
 /* routing */
 function route() {
-  const h = location.hash.slice(1) || "home";
-  let id = h, filt = null;
-  const m = h.match(/^mood-(\\w+?)(?:-type-(\\w+))?$/), t = h.match(/^type-(\\w+)$/);
-  if (h === "shop" || m || t) { id = "shop"; filt = { mood: m?.[1], cat: m?.[2] || t?.[1] }; }
-  const target = $('[data-route="' + id + '"]');
-  $$(".route").forEach(s => s.hidden = s !== (target || $('[data-route="home"]')));
-  if (!target) { $('[data-route="home"]').hidden = false; const el = document.getElementById(h); el ? el.scrollIntoView() : scrollTo(0, 0); return; }
-  if (filt) filterShop(filt);
-  scrollTo(0, 0);
+  const h = decodeURIComponent(location.hash.slice(1)) || "home";
+  if (h === "main") return;
+  let id = h, extra = null;
+  if (h.startsWith("topic-")) { id = "articles"; extra = h.slice(6); }
+  else if (h.startsWith("contact-")) { id = "contact"; extra = h.slice(8); }
+  let target = $('[data-route="' + id + '"]'), anchor = null;
+  if (!target) { anchor = document.getElementById(h); target = anchor?.closest(".route") || $('[data-route="home"]'); }
+  $$(".route").forEach(s => s.hidden = s !== target);
+  const r = target.dataset.route;
+  if (r === "articles") filterArticles(extra);
+  if (r === "contact") { const sel = $("#f-package_slug", target); if (sel) sel.value = extra || ""; }
+  $$(".nav a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + r));
+  $(".nav").classList.remove("nav--open"); $(".menu-btn")?.setAttribute("aria-expanded", "false");
+  anchor ? anchor.scrollIntoView() : scrollTo(0, 0);
 }
-function filterShop({ mood, cat }) {
-  const s = $('[data-route="shop"]');
-  let shown = 0;
-  $$(".card", s).forEach(c => { const ok = (!mood || c.dataset.moods.split(" ").includes(mood)) && (!cat || c.dataset.category === cat); c.hidden = !ok; if (ok) shown++; });
-  const cur = mood && cat ? "#mood-" + mood + "-type-" + cat : mood ? "#mood-" + mood : cat ? "#type-" + cat : "#shop";
-  // re-point chips so mood and type combine, mirroring the server version
-  $$(".filters__row", s).forEach((row, i) => $$(".chip", row).forEach((a, j) => {
-    const keys = i === 0 ? [undefined, ...Object.keys(MOODS)] : [undefined, ...Object.keys(CATS)];
-    const k = keys[j], mo = i === 0 ? k : mood, ca = i === 0 ? cat : k;
-    a.href = mo && ca ? "#mood-" + mo + "-type-" + ca : mo ? "#mood-" + mo : ca ? "#type-" + ca : "#shop";
-    a.classList.toggle("chip--on", i === 0 ? k === mood : k === cat);
-  }));
-  $(".shop__head .eyebrow", s).textContent = shown + " pieces";
-  const h1 = $(".shop__head h1", s);
-  h1.innerHTML = mood ? "For <em>" + MOODS[mood][0].toLowerCase() + "</em> moments" : cat ? esc(CATS[cat]) : "The whole <em>collection</em>";
-  let blurb = $(".shop__head .muted", s);
-  if (mood) { if (!blurb) { blurb = document.createElement("p"); blurb.className = "muted"; h1.after(blurb); } blurb.textContent = MOODS[mood][1]; } else blurb?.remove();
+function filterArticles(topic) {
+  const s = $('[data-route="articles"]');
+  let n = 0;
+  $$(".acard", s).forEach(c => { const ok = !topic || c.dataset.topic === topic; c.hidden = !ok; if (ok) n++; });
+  $$(".chip", s).forEach(c => c.getAttribute("href") === (topic ? "#topic-" + topic : "#articles") ? c.setAttribute("aria-current", "page") : c.removeAttribute("aria-current"));
+  const st = $('[role="status"]', s); if (st) st.textContent = n + (n === 1 ? " article" : " articles");
 }
 addEventListener("hashchange", route);
 
-/* discreet mode */
-let discreet = store.get("nocturne.discreet", false);
-function applyDiscreet() {
-  document.documentElement.dataset.discreet = discreet ? "on" : "off";
-  const sw = $(".switch"); sw.classList.toggle("switch--on", discreet); sw.setAttribute("aria-checked", discreet);
-  $(".logo").lastChild.textContent = discreet ? "N." : "Nocturne";
-  $$(".card").forEach(c => { const p = bySlug[c.dataset.slug]; if (p) $(".card__name", c).textContent = discreet ? p.discreet_name : p.name; });
-  document.title = discreet ? "Notes" : "Nocturne storefront preview";
-  store.set("nocturne.discreet", discreet); renderBag();
+/* menu */
+$(".menu-btn")?.addEventListener("click", e => { const o = $(".nav").classList.toggle("nav--open"); e.currentTarget.setAttribute("aria-expanded", o); e.currentTarget.textContent = o ? "Close" : "Menu"; });
+
+/* reading options */
+const KEY = "wr.prefs", DEF = { size: 0, contrast: false, readable: false, motion: true };
+let prefs; try { prefs = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || "{}") } } catch { prefs = { ...DEF } }
+function applyPrefs() {
+  const d = document.documentElement.dataset;
+  d.size = prefs.size; d.contrast = prefs.contrast ? "high" : "normal"; d.readable = prefs.readable ? "on" : "off"; d.motion = prefs.motion ? "on" : "off";
+  try { localStorage.setItem(KEY, JSON.stringify(prefs)) } catch {}
 }
-$(".switch").addEventListener("click", () => { discreet = !discreet; applyDiscreet(); });
-addEventListener("keydown", e => {
-  if (e.target.closest("input,textarea,select")) return;
-  if (e.key.toLowerCase() === "d" && !e.metaKey && !e.ctrlKey && !e.altKey) { discreet = !discreet; applyDiscreet(); }
-  if (e.key === "Escape") openBag(false);
+const access = $(".access__inner"), tog = $(".access__toggle");
+tog.setAttribute("aria-expanded", "false");
+const panel = document.createElement("div");
+panel.id = "access-panel"; panel.className = "access__panel"; panel.hidden = true; panel.setAttribute("role", "group"); panel.setAttribute("aria-label", "Reading options");
+panel.innerHTML = '<fieldset class="seg"><legend>Text size</legend>' + ["Standard", "Large", "Largest"].map((l, i) => '<label><input type="radio" name="size" value="' + i + '"><span>' + l + '</span></label>').join("") + '</fieldset>'
+  + '<label class="check"><input type="checkbox" data-p="contrast"><span>High contrast</span></label>'
+  + '<label class="check"><input type="checkbox" data-p="readable"><span>Easier reading spacing</span></label>'
+  + '<label class="check"><input type="checkbox" data-p="still"><span>Stop animations</span></label>'
+  + '<button class="link-btn" type="button">Reset</button>';
+access.append(panel);
+function syncPanel() {
+  $$('input[name=size]', panel).forEach(r => r.checked = +r.value === prefs.size);
+  $('[data-p=contrast]', panel).checked = prefs.contrast; $('[data-p=readable]', panel).checked = prefs.readable; $('[data-p=still]', panel).checked = !prefs.motion;
+}
+tog.addEventListener("click", () => { panel.hidden = !panel.hidden; tog.setAttribute("aria-expanded", !panel.hidden); });
+panel.addEventListener("change", e => {
+  const t = e.target;
+  if (t.name === "size") prefs.size = +t.value;
+  if (t.dataset.p === "contrast") prefs.contrast = t.checked;
+  if (t.dataset.p === "readable") prefs.readable = t.checked;
+  if (t.dataset.p === "still") prefs.motion = !t.checked;
+  applyPrefs();
+});
+$(".link-btn", panel).addEventListener("click", () => { prefs = { ...DEF }; applyPrefs(); syncPanel(); });
+
+/* contact form (preview only: nothing is sent) */
+const form = $('[data-route="contact"] form');
+form?.addEventListener("submit", e => {
+  e.preventDefault();
+  $(".notice--error", form)?.remove();
+  $$(".err", form).forEach(x => x.remove());
+  $$(".field--error", form).forEach(x => x.classList.remove("field--error"));
+  const errs = [];
+  if (!$("#f-name", form).value.trim()) errs.push(["name", "Please tell us your name."]);
+  if (!$("#f-contact", form).value.trim()) errs.push(["contact", "Please give us a way to reach you."]);
+  if (errs.length) {
+    const box = document.createElement("div");
+    box.className = "notice notice--error"; box.setAttribute("role", "alert"); box.tabIndex = -1;
+    box.innerHTML = '<h2 class="h3">Please check ' + (errs.length === 1 ? "one thing" : errs.length + " things") + '</h2><ul>' + errs.map(([k, m]) => '<li><a href="#f-' + k + '">' + m + '</a></li>').join("") + '</ul>';
+    form.prepend(box);
+    errs.forEach(([k, m]) => { const inp = $("#f-" + k, form), f = inp.closest(".field"); f.classList.add("field--error"); const p = document.createElement("p"); p.className = "err"; p.textContent = m; inp.before(p); inp.setAttribute("aria-invalid", "true"); });
+    box.querySelectorAll("a").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); $(a.getAttribute("href"), form).focus(); }));
+    box.focus();
+    return;
+  }
+  const ok = document.createElement("div");
+  ok.className = "notice notice--ok"; ok.setAttribute("role", "status"); ok.tabIndex = -1;
+  ok.innerHTML = '<h2 class="h3">Thank you, we\\'ve got your message.</h2><p>We\\'ll reply within two working days, using the contact method you chose. (Preview only: nothing was sent.)</p>';
+  form.replaceWith(ok); ok.focus();
 });
 
-/* bag */
-let lines = store.get("nocturne.cart", []);
-const scrim = $(".scrim"), drawer = $(".drawer");
-function openBag(o) { scrim.classList.toggle("scrim--open", o); drawer.classList.toggle("drawer--open", o); drawer.inert = !o; drawer.setAttribute("aria-hidden", !o); }
-function renderBag() {
-  const count = lines.reduce((n, l) => n + l.qty, 0), sub = lines.reduce((n, l) => n + l.qty * l.price_cents, 0);
-  $(".bag__count").textContent = count; $(".bag").setAttribute("aria-label", "Open bag, " + count + " items");
-  const left = Math.max(0, 7500 - sub);
-  $(".ship p").textContent = left > 0 ? "You're " + money(left) + " from free, discreet shipping." : "Free discreet shipping unlocked.";
-  $(".ship__bar span").style.width = Math.min(100, sub / 75) + "%";
-  $(".drawer__total strong").textContent = money(sub);
-  $(".drawer__foot .btn").disabled = !lines.length;
-  const host = $(".lines, .drawer__empty", drawer);
-  const html = lines.length ? '<ul class="lines">' + lines.map(l => '<li class="line"><span class="line__swatch" style="background:radial-gradient(circle at 35% 30%, #fff8, ' + esc(l.palette[0]) + ' 30%, ' + esc(l.palette[1]) + ')"></span><div class="line__info"><strong>' + esc(discreet ? l.discreet_name : l.name) + '</strong><span class="muted">' + money(l.price_cents) + '</span></div><div class="qty"><button data-q="' + esc(l.slug) + '" data-d="-1" aria-label="Decrease quantity">−</button><span>' + l.qty + '</span><button data-q="' + esc(l.slug) + '" data-d="1" aria-label="Increase quantity">+</button></div></li>').join("") + "</ul>"
-    : '<div class="drawer__empty"><div class="drawer__empty-orb"></div><p class="muted">Nothing here yet. Take your time.</p></div>';
-  host.outerHTML = html;
-  store.set("nocturne.cart", lines);
-}
-document.addEventListener("click", e => {
-  const add = e.target.closest("[data-add]");
-  if (add) { e.preventDefault(); const p = bySlug[add.dataset.add]; const f = lines.find(l => l.slug === p.slug); f ? f.qty++ : lines.push({ ...p, qty: 1 }); renderBag(); openBag(true); return; }
-  const q = e.target.closest("[data-q]");
-  if (q) { const l = lines.find(x => x.slug === q.dataset.q); l.qty += +q.dataset.d; lines = lines.filter(x => x.qty > 0); renderBag(); return; }
-  if (e.target.closest(".bag")) openBag(true);
-  if (e.target.closest(".scrim, .drawer .icon-btn")) openBag(false);
-  const nf = e.target.closest(".newsletter__form .btn"); if (nf) { e.preventDefault(); nf.textContent = "Subscribed ✓"; }
-});
-$(".newsletter__form")?.addEventListener("submit", e => e.preventDefault());
-
-/* header + hero */
-const hdr = $(".header"); const onScroll = () => hdr.classList.toggle("header--scrolled", scrollY > 24); addEventListener("scroll", onScroll, { passive: true });
-const hero = $(".hero");
-if (hero && !matchMedia("(prefers-reduced-motion: reduce)").matches) hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); hero.style.setProperty("--mx", (e.clientX - r.left) / r.width * 100 + "%"); hero.style.setProperty("--my", (e.clientY - r.top) / r.height * 100 + "%"); });
-
-/* age gate */
-if (!store.get("nocturne.age-ok", false)) {
-  const g = document.createElement("div");
-  g.className = "agegate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true");
-  g.innerHTML = '<div class="agegate__orb"></div><div class="agegate__card"><p class="eyebrow">Before you step inside</p><h2 class="display-md">This space is for <em>adults</em>.</h2><p class="muted">Please confirm you are 18 or older (or the age of majority where you live).</p><div class="agegate__actions"><button class="btn btn--primary">I am 18 or older</button><a class="btn btn--ghost" href="https://www.google.com">Leave</a></div></div>';
-  document.body.append(g);
-  $("button", g).addEventListener("click", () => { store.set("nocturne.age-ok", true); g.remove(); });
-}
-
-applyDiscreet(); route(); onScroll();
+applyPrefs(); syncPanel(); route();
 }
 </script>
 </body>
@@ -202,4 +187,4 @@ applyDiscreet(); route(); onScroll();
 
 mkdirSync(new URL("../preview/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../preview/index.html", import.meta.url), out);
-console.log(`preview/index.html: ${pages.length} pages, ${(out.length / 1024).toFixed(0)} KB`);
+console.log(`preview/index.html: ${routes.length} pages, ${(out.length / 1024).toFixed(0)} KB`);
