@@ -10,7 +10,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
   const { add } = useCart();
   const name = discreet ? product.discreet_name : product.name;
   return (
-    <article className="card" style={{ "--i": index, "--c1": product.palette[0], "--c2": product.palette[1] } as React.CSSProperties}>
+    <article className="card" data-slug={product.slug} data-moods={product.moods.join(" ")} data-category={product.category} style={{ "--i": index, "--c1": product.palette[0], "--c2": product.palette[1] } as React.CSSProperties}>
       <Link href={`/product/${product.slug}`} className="card__link" aria-label={name}>
         <div className="card__stage">
           <ProductArt shape={product.shape} palette={product.palette} id={product.slug} />
@@ -23,7 +23,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       </Link>
       <div className="card__foot">
         <span className="price">{formatPrice(product.price_cents)}</span>
-        <button className="btn btn--chip" onClick={() => add(product)} aria-label={`Add ${name} to bag`}>
+        <button className="btn btn--chip" data-add={product.slug} onClick={() => add(product)} aria-label={`Add ${name} to bag`}>
           Add +
         </button>
       </div>

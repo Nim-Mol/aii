@@ -12,6 +12,7 @@ export default function ProductActions({ product }: { product: Product }) {
     <div className="pdp__actions">
       <button
         className={`btn btn--primary btn--lg ${pulse ? "btn--pulse" : ""}`}
+        data-add={product.slug}
         disabled={out}
         onClick={() => {
           add(product);
