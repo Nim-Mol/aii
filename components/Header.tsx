@@ -8,7 +8,6 @@ import { usePrefs } from "./Providers";
 const NAV = [
   { href: "/services", label: "Services" },
   { href: "/articles", label: "Articles" },
-  { href: "/#approach", label: "Our approach" },
   { href: "/contact", label: "Contact" },
 ];
 
