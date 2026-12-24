@@ -27,7 +27,7 @@ export interface Article {
 }
 
 export const AUDIENCES: Record<Audience, { label: string; blurb: string }> = {
-  "people-supported": { label: "Training for disabled people", blurb: "Accessible courses taught by specialist trainers, in groups or one to one." },
+  "people-supported": { label: "Training for people with a physical or intellectual disability", blurb: "Accessible courses taught by specialist trainers, in groups or one to one." },
   staff: { label: "Training for support staff", blurb: "So the people around each participant can back up what they learn." },
   leadership: { label: "For organisations", blurb: "Policy, referrals and a yearly training plan for everyone you support." },
 };

@@ -19,10 +19,9 @@ export default async function Home() {
         <div className="wrap hero__grid">
           <div className="hero__text">
             <p className="kicker">For disability services and the people they support</p>
-            <h1>Sexual wellbeing training for disabled people.</h1>
+            <h1>Sexual wellbeing training for people with a physical or intellectual disability.</h1>
             <p className="lede">
-              Accessible courses on bodies, relationships, consent and sex toys for people with physical, learning and sensory disabilities, including
-              Down syndrome, autism and dyslexia. Taught by specialist trainers and booked by care providers, councils, charities or through a personal
+              Accessible courses on bodies, relationships, consent and sex toys, also for people with Down syndrome, autism or dyslexia. Taught by specialist trainers and booked by care providers, councils, charities or through a personal
               budget.
             </p>
             <div className="actions">

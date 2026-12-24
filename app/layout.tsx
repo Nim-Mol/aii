@@ -11,9 +11,9 @@ const body = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"],
 const display = Lexend({ subsets: ["latin"], variable: "--font-display" });
 
 export const metadata: Metadata = {
-  title: { default: "Within Reach | Sexual wellbeing training for disabled people", template: "%s | Within Reach" },
+  title: { default: "Within Reach | Sexual wellbeing training for people with a physical or intellectual disability", template: "%s | Within Reach" },
   description:
-    "Accessible training for disabled people on bodies, relationships, consent and sex toys, commissioned by disability and care organisations.",
+    "Accessible training for people with a physical or intellectual disability on bodies, relationships, consent and sex toys, commissioned by disability and care organisations.",
   robots: { index: false, follow: false }, // flip when going live
 };
 
@@ -39,11 +39,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="wrap footer__grid">
               <div>
                 <p className="footer__brand">Within Reach</p>
-                <p>Sexual wellbeing training for disabled people, delivered with disability and care organisations.</p>
+                <p>Sexual wellbeing training for people with a physical or intellectual disability, delivered with disability and care organisations.</p>
               </div>
               <nav aria-label="Footer">
                 <h2 className="footer__h">Services</h2>
-                <Link href="/services#people-supported">Training for disabled people</Link>
+                <Link href="/services#people-supported">Training for people with a physical or intellectual disability</Link>
                 <Link href="/services#staff">Support staff training</Link>
                 <Link href="/services#leadership">For organisations</Link>
               </nav>

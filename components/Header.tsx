@@ -28,7 +28,7 @@ export default function Header() {
           </span>
           <span>
             Within Reach
-            <small>Sexual wellbeing training for disabled people</small>
+            <small>Sexual wellbeing training for people with a physical or intellectual disability</small>
           </span>
         </Link>
 

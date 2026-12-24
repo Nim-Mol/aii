@@ -15,7 +15,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
       <div className="wrap page__head">
         <p className="kicker">Articles</p>
         <h1>Practical guidance, in plain language</h1>
-        <p className="lede">Free articles for support teams, families and disabled people. Ask us for any article in Easy Read, large print or audio.</p>
+        <p className="lede">Free articles for support teams, families and people with a physical or intellectual disability. Ask us for any article in Easy Read, large print or audio.</p>
       </div>
       <div className="wrap">
         <nav className="chips" aria-label="Filter by topic">

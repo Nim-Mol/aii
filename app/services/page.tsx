@@ -13,7 +13,7 @@ export default async function Services() {
         <p className="kicker">Services</p>
         <h1>Our training</h1>
         <p className="lede">
-          Courses for disabled people, with support staff training and organisation partnerships to back them up. Every course can be adapted, and all
+          Courses for people with a physical or intellectual disability, with support staff training and organisation partnerships to back them up. Every course can be adapted, and all
           materials come in accessible formats.
         </p>
       </div>
