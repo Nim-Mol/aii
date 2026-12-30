@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CourseCard } from "@/components/Cards";
+import FormatsMarquee from "@/components/FormatsMarquee";
 import { listPackages } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -48,11 +49,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="formats-bar">
-          <ul className="wrap formats" aria-label="Ways we deliver training">
-            {FORMATS.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
+          <FormatsMarquee items={FORMATS} />
         </div>
       </section>
 
