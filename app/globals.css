@@ -363,3 +363,7 @@ html[data-motion="off"] .marquee__viewport { mask-image: none; -webkit-mask-imag
 .contact__card { border: 1px solid var(--line); box-shadow: 0 24px 48px -28px rgb(6 46 45 / 0.35); }
 html[data-contrast="high"] .contact { background: #fff; }
 .hero { padding-bottom: clamp(48px, 7vw, 96px); }
+.footer { padding: 24px 0; }
+.footer__fine { margin-top: 0; padding-top: 0; border-top: 0; align-items: center; }
+.footer__fine p { margin: 0; }
+.footer__fine a { display: inline; padding: 0; }

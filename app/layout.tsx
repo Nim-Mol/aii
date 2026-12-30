@@ -36,27 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <footer className="footer">
-            <div className="wrap footer__grid">
-              <div>
-                <p className="footer__brand">Within Reach</p>
-                <p>Sexual wellbeing training for people with a physical or intellectual disability, delivered with disability and care organisations.</p>
-              </div>
-              <nav aria-label="Footer">
-                <h2 className="footer__h">Services</h2>
-                <Link href="/services#people-supported">Training for people with a physical or intellectual disability</Link>
-                <Link href="/services#staff">Support staff training</Link>
-                <Link href="/services#leadership">For organisations</Link>
-              </nav>
-              <nav aria-label="Resources">
-                <h2 className="footer__h">Resources</h2>
-                <Link href="/articles">Articles</Link>
-                <Link href="/accessibility">Accessibility statement</Link>
-                <Link href="/contact">Contact us</Link>
-              </nav>
-            </div>
             <div className="wrap footer__fine">
               <p>Educational content for adults. Easy Read, large print, audio and BSL versions available on request.</p>
-              <p>© {new Date().getFullYear()} Within Reach</p>
+              <p>
+                <Link href="/accessibility">Accessibility statement</Link> · © {new Date().getFullYear()} Within Reach
+              </p>
             </div>
           </footer>
         </Providers>
