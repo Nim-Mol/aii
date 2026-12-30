@@ -1,28 +1,30 @@
 import Link from "next/link";
-import { PackageCard } from "@/components/Cards";
+import { CourseCard } from "@/components/Cards";
 import { listPackages } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
 // TODO: add the real email address and phone number once they exist.
 const CONTACT = [
-  { t: "Email", d: "Reply within two working days" },
-  { t: "Phone or text relay", d: "Monday to Friday, 9:00 to 17:00" },
-  { t: "Video call", d: "With a BSL interpreter on request" },
+  { t: "Email", d: "We reply within two working days", icon: "M4 6h16v12H4z M4 7l8 6 8-6" },
+  { t: "Phone or text relay", d: "Monday to Friday, 9:00 to 17:00", icon: "M6 3h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z" },
+  { t: "Video call", d: "With a BSL interpreter on request", icon: "M3 7h12v10H3z M15 10l6-3v10l-6-3" },
 ];
 
+const FORMATS = ["Easy Read", "Picture symbols", "BSL", "Audio", "Large print", "On site", "Online", "1:1 home visits"];
+
 export default async function Home() {
-  const packages = await listPackages();
+  const courses = (await listPackages()).filter((p) => p.audience === "people-supported");
   return (
     <>
       <section className="hero">
         <div className="wrap hero__grid">
           <div className="hero__text">
-            <p className="kicker">For disability services and the people they support</p>
+            <p className="kicker kicker--pill">For disability services and the people they support</p>
             <h1>Sexual wellbeing training for people with a physical or intellectual disability.</h1>
             <p className="lede">
-              Accessible courses on bodies, relationships, consent and sex toys, also for people with Down syndrome, autism or dyslexia. Taught by specialist trainers and booked by care providers, councils, charities or through a personal
-              budget.
+              Accessible courses on bodies, relationships, consent and sex toys, also for people with Down syndrome, autism or dyslexia. Taught by
+              specialist trainers and booked by care providers, councils, charities or through a personal budget.
             </p>
             <div className="actions">
               <Link href="/contact" className="btn btn--primary">
@@ -33,11 +35,21 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-          <HeroArt />
+          <div className="hero__visual">
+            <HeroArt />
+            <div className="chip-float chip-float--a" aria-hidden>
+              <strong>6 sessions</strong>
+              <span>Small groups, paced to each person</span>
+            </div>
+            <div className="chip-float chip-float--b" aria-hidden>
+              <strong>Easy Read + BSL</strong>
+              <span>Included with every course</span>
+            </div>
+          </div>
         </div>
-        <div className="wrap">
-          <ul className="formats" aria-label="Ways we deliver training">
-            {["Easy Read", "Picture symbols", "BSL", "Audio", "Large print", "On site", "Online", "1:1 home visits"].map((f) => (
+        <div className="formats-bar">
+          <ul className="wrap formats" aria-label="Ways we deliver training">
+            {FORMATS.map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
@@ -47,41 +59,54 @@ export default async function Home() {
       <section className="band" aria-labelledby="courses">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="courses" className="section-title">
-              Our courses
-            </h2>
-            <Link href="/services" className="link-arrow">
+            <div>
+              <p className="eyebrow">Courses</p>
+              <h2 id="courses" className="section-title">
+                Training for every kind of learner
+              </h2>
+              <p className="section-intro">Four courses, each available in accessible formats and adaptable to the people in the room.</p>
+            </div>
+            <Link href="/services" className="btn btn--ghost">
               All services
             </Link>
           </div>
           <div className="grid grid--4">
-            {packages
-              .filter((p) => p.audience === "people-supported")
-              .map((p) => (
-                <PackageCard key={p.slug} p={p} />
-              ))}
+            {courses.map((p, i) => (
+              <CourseCard key={p.slug} p={p} index={i} />
+            ))}
           </div>
         </div>
       </section>
 
-      <section id="contact" className="band cta" aria-labelledby="cta">
-        <div className="wrap cta__box">
+      <section id="contact" className="band contact" aria-labelledby="contact-h">
+        <div className="wrap contact__grid">
           <div>
-            <h2 id="cta" className="section-title">
-              Get in touch
+            <p className="eyebrow eyebrow--light">Contact</p>
+            <h2 id="contact-h" className="section-title">
+              Let&apos;s plan training for the people you support.
             </h2>
-            <p>Tell us about your service or the person you support. We reply within two working days, in the way that works for you.</p>
+            <p className="contact__lede">Tell us about your service or the person you support. We reply in the way that works for you.</p>
+          </div>
+          <div className="contact__card">
             <ul className="contact-ways">
               {CONTACT.map((c) => (
                 <li key={c.t}>
-                  <strong>{c.t}</strong> {c.d}
+                  <span className="contact-ways__icon" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="22" height="22">
+                      <path d={c.icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                  <span>
+                    <strong>{c.t}</strong>
+                    <span className="muted">{c.d}</span>
+                  </span>
                 </li>
               ))}
             </ul>
+            <Link href="/contact" className="btn btn--primary btn--block">
+              Send us a message
+            </Link>
           </div>
-          <Link href="/contact" className="btn btn--accent">
-            Send us a message
-          </Link>
         </div>
       </section>
     </>

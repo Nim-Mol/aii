@@ -21,14 +21,15 @@ export default function Header() {
       <div className="header__inner">
         <Link href="/" className="logo">
           <span className="logo__mark" aria-hidden>
-            <svg viewBox="0 0 32 32" width="32" height="32">
-              <circle cx="16" cy="16" r="15" fill="var(--brand)" />
-              <path d="M9 18c3 4 11 4 14 0M11 12h.01M21 12h.01" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+            <svg viewBox="0 0 36 36" width="36" height="36">
+              <rect width="36" height="36" rx="9" fill="var(--brand)" />
+              <path d="M8 11l4 14 4-10 4 10 4-14" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="28" cy="10" r="3" fill="#f5b8cc" />
             </svg>
           </span>
           <span>
             Within Reach
-            <small>Sexual wellbeing training for people with a physical or intellectual disability</small>
+            <small>Sexual wellbeing training</small>
           </span>
         </Link>
 

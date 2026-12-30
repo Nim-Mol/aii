@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("home has one h1 and links to services", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "Our courses" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Training for every kind of learner" })).toBeVisible();
   await page.getByRole("link", { name: "See our services" }).click();
   await expect(page).toHaveURL(/\/services$/);
   await expect(page.getByRole("heading", { name: "Training for people with a physical or intellectual disability" })).toBeVisible();
