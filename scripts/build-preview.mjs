@@ -179,9 +179,6 @@ form?.addEventListener("submit", e => {
   form.replaceWith(ok); ok.focus();
 });
 
-/* formats marquee pause button */
-$(".marquee__btn")?.addEventListener("click", e => { const b = e.currentTarget, p = b.closest(".marquee").classList.toggle("marquee--paused"); b.setAttribute("aria-pressed", p); b.firstChild.textContent = p ? "Play" : "Pause"; });
-
 applyPrefs(); syncPanel(); route();
 }
 </script>

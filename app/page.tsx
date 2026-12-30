@@ -1,5 +1,4 @@
 import Link from "next/link";
-import FormatsMarquee from "@/components/FormatsMarquee";
 
 export const dynamic = "force-dynamic";
 
@@ -9,8 +8,6 @@ const CONTACT = [
   { t: "Phone or text relay", d: "Monday to Friday, 9:00 to 17:00", icon: "M6 3h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z" },
   { t: "Video call", d: "With a BSL interpreter on request", icon: "M3 7h12v10H3z M15 10l6-3v10l-6-3" },
 ];
-
-const FORMATS = ["Easy Read", "Picture symbols", "BSL", "Audio", "Large print", "On site", "Online", "1:1 home visits"];
 
 export default function Home() {
   return (
@@ -44,9 +41,6 @@ export default function Home() {
               <span>Included with every course</span>
             </div>
           </div>
-        </div>
-        <div className="formats-bar">
-          <FormatsMarquee items={FORMATS} />
         </div>
       </section>
 

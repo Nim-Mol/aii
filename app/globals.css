@@ -362,3 +362,4 @@ html[data-motion="off"] .marquee__viewport { mask-image: none; -webkit-mask-imag
 .contact__lede { color: var(--ink-2); }
 .contact__card { border: 1px solid var(--line); box-shadow: 0 24px 48px -28px rgb(6 46 45 / 0.35); }
 html[data-contrast="high"] .contact { background: #fff; }
+.hero { padding-bottom: clamp(48px, 7vw, 96px); }
