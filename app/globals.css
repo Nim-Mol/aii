@@ -355,3 +355,10 @@ html[data-contrast="high"] .contact { background: #000; }
 html[data-motion="off"] .marquee__track { flex-wrap: wrap; width: auto; }
 html[data-motion="off"] .marquee__track [aria-hidden], html[data-motion="off"] .marquee__btn { display: none; }
 html[data-motion="off"] .marquee__viewport { mask-image: none; -webkit-mask-image: none; }
+/* contact sits directly under the dark hero, so give it a light band */
+.contact { background: var(--sand); color: var(--ink); }
+.contact .section-title { color: var(--ink); }
+.contact .eyebrow--light { color: var(--accent); }
+.contact__lede { color: var(--ink-2); }
+.contact__card { border: 1px solid var(--line); box-shadow: 0 24px 48px -28px rgb(6 46 45 / 0.35); }
+html[data-contrast="high"] .contact { background: #fff; }

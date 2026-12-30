@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { CourseCard } from "@/components/Cards";
 import FormatsMarquee from "@/components/FormatsMarquee";
-import { listPackages } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +12,7 @@ const CONTACT = [
 
 const FORMATS = ["Easy Read", "Picture symbols", "BSL", "Audio", "Large print", "On site", "Online", "1:1 home visits"];
 
-export default async function Home() {
-  const courses = (await listPackages()).filter((p) => p.audience === "people-supported");
+export default function Home() {
   return (
     <>
       <section className="hero">
@@ -28,11 +25,11 @@ export default async function Home() {
               specialist trainers and booked by care providers, councils, charities or through a personal budget.
             </p>
             <div className="actions">
-              <Link href="/contact" className="btn btn--primary">
-                Book a free discovery call
+              <Link href="/services" className="btn btn--primary">
+                Book your training
               </Link>
-              <Link href="/services" className="btn btn--secondary">
-                See our services
+              <Link href="/contact" className="btn btn--secondary">
+                Free discovery call
               </Link>
             </div>
           </div>
@@ -50,28 +47,6 @@ export default async function Home() {
         </div>
         <div className="formats-bar">
           <FormatsMarquee items={FORMATS} />
-        </div>
-      </section>
-
-      <section className="band" aria-labelledby="courses">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Courses</p>
-              <h2 id="courses" className="section-title">
-                Training for every kind of learner
-              </h2>
-              <p className="section-intro">Four courses, each available in accessible formats and adaptable to the people in the room.</p>
-            </div>
-            <Link href="/services" className="btn btn--ghost">
-              All services
-            </Link>
-          </div>
-          <div className="grid grid--4">
-            {courses.map((p, i) => (
-              <CourseCard key={p.slug} p={p} index={i} />
-            ))}
-          </div>
         </div>
       </section>
 

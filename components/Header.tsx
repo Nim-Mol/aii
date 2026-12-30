@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { usePrefs } from "./Providers";
 
 const NAV = [
-  { href: "/services", label: "Services" },
+  { href: "/services", label: "Our services" },
   { href: "/articles", label: "Articles" },
   { href: "/contact", label: "Contact" },
 ];
